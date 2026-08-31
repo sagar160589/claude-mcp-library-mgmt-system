@@ -1,0 +1,78 @@
+CREATE TABLE Categories (
+    CategoryID   INT IDENTITY(1,1) PRIMARY KEY,
+    CategoryName NVARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE Books (
+    BookID          INT IDENTITY(1,1) PRIMARY KEY,
+    Title           NVARCHAR(255) NOT NULL,
+    Author          NVARCHAR(255) NOT NULL,
+    ISBN            NVARCHAR(20) NOT NULL UNIQUE,
+    CategoryID      INT NOT NULL,
+    TotalCopies     INT NOT NULL DEFAULT 1 CHECK (TotalCopies >= 0),
+    AvailableCopies INT NOT NULL DEFAULT 1 CHECK (AvailableCopies >= 0),
+    CreatedAt       DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    CONSTRAINT FK_Books_Category FOREIGN KEY (CategoryID) REFERENCES Categories(CategoryID),
+    CONSTRAINT CK_Books_AvailableNotMoreThanTotal CHECK (AvailableCopies <= TotalCopies)
+);
+
+CREATE TABLE Members (
+    MemberID  INT IDENTITY(1,1) PRIMARY KEY,
+    FullName  NVARCHAR(150) NOT NULL,
+    Email     NVARCHAR(255) NOT NULL UNIQUE,
+    Phone     NVARCHAR(20) NULL,
+    JoinedAt  DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+);
+
+CREATE TABLE Checkouts (
+    CheckoutID  INT IDENTITY(1,1) PRIMARY KEY,
+    BookID      INT NOT NULL,
+    MemberID    INT NOT NULL,
+    CheckoutDate DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    DueDate     DATETIME2 NOT NULL,
+    ReturnDate  DATETIME2 NULL,
+    Status      NVARCHAR(20) NOT NULL DEFAULT 'CheckedOut'
+        CHECK (Status IN ('CheckedOut', 'Returned', 'Overdue')),
+    CONSTRAINT FK_Checkouts_Book FOREIGN KEY (BookID) REFERENCES Books(BookID),
+    CONSTRAINT FK_Checkouts_Member FOREIGN KEY (MemberID) REFERENCES Members(MemberID)
+);
+
+CREATE INDEX IX_Checkouts_BookID ON Checkouts(BookID);
+CREATE INDEX IX_Checkouts_MemberID ON Checkouts(MemberID);
+CREATE INDEX IX_Books_CategoryID ON Books(CategoryID);
+
+
+
+
+
+****************************************************************************************************************
+-- Categories (10)
+INSERT INTO Categories (CategoryName) VALUES
+('Fiction'), ('Non-Fiction'), ('Science'), ('History'), ('Biography'),
+('Fantasy'), ('Mystery'), ('Romance'), ('Self-Help'), ('Technology');
+
+-- Books (10)
+INSERT INTO Books (Title, Author, ISBN, CategoryID, TotalCopies, AvailableCopies) VALUES
+('The Silent Orchard',        'Maria Kensington',   '9780001112223', 1, 4, 4),
+('Atomic Habits Rebuilt',     'Devon Marsh',        '9780002223334', 9, 6, 5),
+('Quantum Horizons',          'Dr. Aiko Fujimori',  '9780003334445', 3, 3, 2),
+('The Fall of Rome Revisited','Callum Ashworth',    '9780004445556', 4, 2, 2),
+('Becoming a Cartographer',   'Nadia Solheim',      '9780005556667', 5, 5, 4),
+('The Dragon''s Ledger',      'Torin Blackwood',    '9780006667778', 6, 7, 7),
+('Shadows Over Elm Street',   'Priya Chandrasekar', '9780007778889', 7, 4, 3),
+('A Promise in Autumn',       'Lucia Ferrante',     '9780008889990', 8, 5, 5),
+('Deep Work Redux',           'Nathan Osei',        '9780009990001', 9, 6, 6),
+('Clean Architecture Notes',  'Ingrid Vasquez',     '9780010001112', 10, 3, 3);
+
+-- Members (10)
+INSERT INTO Members (FullName, Email, Phone) VALUES
+('Ethan Caldwell',   'ethan.caldwell@example.com',   '555-0101'),
+('Sofia Marino',     'sofia.marino@example.com',     '555-0102'),
+('Rajesh Nair',      'rajesh.nair@example.com',      '555-0103'),
+('Hannah Whitfield', 'hannah.whitfield@example.com', '555-0104'),
+('Liam O''Connor',   'liam.oconnor@example.com',     '555-0105'),
+('Yuki Tanaka',      'yuki.tanaka@example.com',      '555-0106'),
+('Grace Okafor',     'grace.okafor@example.com',     '555-0107'),
+('Marcus Reilly',    'marcus.reilly@example.com',    '555-0108'),
+('Elena Petrova',    'elena.petrova@example.com',    '555-0109'),
+('Samuel Adeyemi',   'samuel.adeyemi@example.com',   '555-0110');
