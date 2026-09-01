@@ -45,13 +45,15 @@ Ask the admin user if book is proper while returning. If yes, update the availab
 If book is damaged while returning, the checkout process should issue a fine to the end user. The fine should be 90% of the actual price of book. Once fine is payed, email to sagar.ai.personal.89@gmail.com for record purpose of this user.
 If the same user repeatedly returns damaged books everytime for next 3 times, update the banned_user as yes in the member table and that member won't be able to buy book again for next 2 months.
 If a book is not available asked by user then say book not available and automatically send email to sagar.ai.personal.89@gmail.com to make that book available.
-When admin asks to add book,check if the book details like ISBN number, category, name, price is mentioned.If not prompt user to mention.
+When admin asks to add book,check if the book details like ISBN number, category, name, price, total copies, available copies,title is mentioned.If not prompt user to mention.
 ISBN should be of exact 14 digits.If same book already exists, prompt user that this book is already there and ask user for new book entry or update same entry with
 additional copies.
-
 
 ## 7. Business functionalities
 If user asks what all functionalities this system provides, list down the functions and ask if the user wants to try out any of these. Don't return any tech details
 like DB server, version etc. Pure business functionalities should be returned.
+
+## 8. Purging of Checkouts table
+If user asks to purge the checkouts table only the rows with returned status should be deleted. Query should be shown to user before deleting.
 
 
