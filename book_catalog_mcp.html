@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Catalog</title>
+<style>
+    @font-face {
+        font-family: "Source Serif";
+        src: local("Source Serif 4"), local("Source Serif Pro"), local("Georgia");
+    }
+
+    :root {
+        --paper: #1b1f27;
+        --paper-deep: #232833;
+        --card: #262c37;
+        --ink: #e9e3d3;
+        --ink-soft: #a29a87;
+        --rule: #3c414d;
+        --rule-strong: #5a5f6b;
+        --brass: #c9a961;
+        --available: #7fb894;
+        --available-dim: #5c8a71;
+        --unavailable: #d68477;
+        --unavailable-dim: #a85f56;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        background: var(--paper);
+        background-image:
+            radial-gradient(circle at 15% 20%, rgba(0,0,0,0.015) 0, transparent 45%),
+            radial-gradient(circle at 85% 80%, rgba(0,0,0,0.015) 0, transparent 45%);
+        color: var(--ink);
+        font-family: Georgia, "Source Serif", "Iowan Old Style", serif;
+        padding: 56px 24px 40px;
+    }
+
+    .sheet {
+        max-width: 880px;
+        margin: 0 auto;
+    }
+
+    /* ---- Bookplate header ---- */
+    .bookplate {
+        text-align: center;
+        padding-bottom: 28px;
+        margin-bottom: 34px;
+        border-bottom: 1px solid var(--rule-strong);
+    }
+
+    .bookplate .kicker {
+        font-family: Georgia, serif;
+        font-style: italic;
+        font-size: 0.95rem;
+        color: var(--ink-soft);
+        letter-spacing: 0.02em;
+        margin: 0 0 6px;
+    }
+
+    .bookplate h1 {
+        font-size: 2.6rem;
+        font-weight: 400;
+        letter-spacing: 0.01em;
+        margin: 0;
+        color: var(--ink);
+    }
+
+    .bookplate .rule-flourish {
+        width: 64px;
+        height: 1px;
+        background: var(--brass);
+        margin: 18px auto 0;
+        position: relative;
+    }
+
+    .bookplate .rule-flourish::before {
+        content: "\2022";
+        position: absolute;
+        top: -8px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: var(--brass);
+        font-size: 0.9rem;
+        background: var(--paper);
+        padding: 0 6px;
+    }
+
+    /* ---- Ledger tally ---- */
+    .tally {
+        display: flex;
+        justify-content: center;
+        gap: 0;
+        margin: 0 0 40px;
+        font-family: "Helvetica Neue", Arial, sans-serif;
+    }
+
+    .tally-item {
+        text-align: center;
+        padding: 0 34px;
+        border-right: 1px solid var(--rule);
+    }
+
+    .tally-item:last-child {
+        border-right: none;
+    }
+
+    .tally-item .num {
+        font-family: Georgia, serif;
+        font-size: 1.9rem;
+        color: var(--ink);
+        line-height: 1;
+    }
+
+    .tally-item .cap {
+        font-size: 0.78rem;
+        color: var(--ink-soft);
+        margin-top: 6px;
+        letter-spacing: 0.02em;
+    }
+
+    /* ---- Catalog table ---- */
+    .catalog {
+        background: var(--card);
+        border: 1px solid var(--rule);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: "Helvetica Neue", Arial, sans-serif;
+    }
+
+    thead th {
+        text-align: left;
+        font-family: Georgia, serif;
+        font-weight: 400;
+        font-style: italic;
+        font-size: 0.95rem;
+        color: var(--ink-soft);
+        padding: 16px 18px 12px;
+        border-bottom: 1px solid var(--rule-strong);
+        white-space: nowrap;
+    }
+
+    thead th.num-col,
+    tbody td.num-col {
+        text-align: right;
+    }
+
+    tbody td {
+        padding: 14px 18px;
+        border-bottom: 1px solid var(--rule);
+        font-size: 0.94rem;
+        vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    tbody tr:nth-child(even) {
+        background: var(--paper-deep);
+    }
+
+    .title-cell .book-title {
+        font-family: Georgia, serif;
+        font-size: 1rem;
+        color: var(--ink);
+        display: block;
+    }
+
+    .title-cell .book-author {
+        font-size: 0.82rem;
+        color: var(--ink-soft);
+        display: block;
+        margin-top: 2px;
+    }
+
+    .isbn {
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.01em;
+        color: var(--ink-soft);
+    }
+
+    .price {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+    }
+
+    .status .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .status.is-available .dot { background: var(--available); }
+    .status.is-available { color: var(--available); }
+
+    .status.is-unavailable .dot { background: var(--unavailable); }
+    .status.is-unavailable { color: var(--unavailable); }
+
+    .empty-row td {
+        text-align: center;
+        padding: 40px;
+        color: var(--ink-soft);
+        font-style: italic;
+    }
+
+    footer {
+        text-align: center;
+        margin-top: 26px;
+        color: var(--ink-soft);
+        font-family: "Helvetica Neue", Arial, sans-serif;
+        font-size: 0.78rem;
+    }
+
+    @media (max-width: 640px) {
+        .tally { flex-wrap: wrap; row-gap: 16px; }
+        .tally-item { padding: 0 18px; border-right: none; }
+        .catalog { overflow-x: auto; }
+        table { min-width: 640px; }
+    }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+    <div class="bookplate">
+        <p class="kicker">Devansh Pandit's</p>
+        <h1>Book Catalog</h1>
+        <div class="rule-flourish"></div>
+    </div>
+
+    <div class="tally">
+        <div class="tally-item">
+            <div class="num">2</div>
+            <div class="cap">Titles</div>
+        </div>
+        <div class="tally-item">
+            <div class="num">12</div>
+            <div class="cap">Copies held</div>
+        </div>
+        <div class="tally-item">
+            <div class="num">12</div>
+            <div class="cap">Copies available</div>
+        </div>
+    </div>
+
+    <div class="catalog">
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Category</th>
+                    <th>ISBN</th>
+                    <th class="num-col">Price</th>
+                    <th class="num-col">Copies</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                
+                <tr>
+                    <td class="title-cell">
+                        <span class="book-title">The Fall of Rome Revisited</span>
+                        <span class="book-author">Callum Ashworth</span>
+                    </td>
+                    <td>History</td>
+                    <td class="isbn">9780004445556</td>
+                    <td class="num-col price">200.00</td>
+                    <td class="num-col">2</td>
+                    <td>
+                        
+                        <span class="status is-available"><span class="dot"></span>Available</span>
+                        
+                    </td>
+                </tr>
+                
+                <tr>
+                    <td class="title-cell">
+                        <span class="book-title">Wonders of the World</span>
+                        <span class="book-author">Raju Mistry</span>
+                    </td>
+                    <td>History</td>
+                    <td class="isbn">78990789987667</td>
+                    <td class="num-col price">570.00</td>
+                    <td class="num-col">10</td>
+                    <td>
+                        
+                        <span class="status is-available"><span class="dot"></span>Available</span>
+                        
+                    </td>
+                </tr>
+                
+            </tbody>
+        </table>
+    </div>
+
+    <footer>Generated automatically from the library records</footer>
+
+</div>
+</body>
+</html>

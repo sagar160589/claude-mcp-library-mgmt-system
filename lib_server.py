@@ -181,7 +181,7 @@ def get_member_checkouts(member_name: str) -> str:
 
 
 @mcp.tool()
-def add_book(title: str, author: str, isbn: str, category: str, total_copies: int = 1) -> str:
+def add_book(title: str, author: str, isbn: str, category: str, total_copies: int = 1,available_copies: int = 1,price: float = 1.0) -> str:
     """Add a new book to the library.
 
     Args:
@@ -204,7 +204,7 @@ def add_book(title: str, author: str, isbn: str, category: str, total_copies: in
         cursor.execute(
             "INSERT INTO Books (Title, Author, ISBN, CategoryID, TotalCopies, AvailableCopies,Price) "
             "OUTPUT INSERTED.BookID VALUES (?, ?, ?, ?, ?, ?,?)",
-            title, author, isbn, category_id, total_copies, total_copies,
+            title, author, isbn, category_id, total_copies, available_copies, price,
         )
         book_id = cursor.fetchone()[0]
         conn.commit()
@@ -435,6 +435,41 @@ def return_book(checkout_id: int, damaged: bool = False) -> str:
     except pyodbc.Error as e:
         conn.rollback()
         return f"Error during return: {e}"
+    finally:
+        conn.close()
+
+
+@mcp.tool()
+def purge_returned_checkouts(confirm: bool = False) -> str:
+    """Delete Checkouts rows with Status = 'Returned' only — never rows still checked out.
+    Call with confirm=False first (the default) to preview the exact query and how many rows
+    it would remove, without deleting anything. Only call again with confirm=True after the
+    admin has seen that query and explicitly agreed to proceed.
+
+    Args:
+        confirm: set True only after the admin has seen the DELETE query and confirmed it
+    """
+    query = "DELETE FROM Checkouts WHERE Status = 'Returned'"
+    conn = get_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT COUNT(*) FROM Checkouts WHERE Status = 'Returned'")
+        count = cursor.fetchone()[0]
+
+        if not confirm:
+            return (
+                f"Preview only, nothing deleted. Query: {query} "
+                f"-> would delete {count} row(s) with Status = 'Returned'. "
+                f"Call again with confirm=True to actually delete."
+            )
+
+        cursor.execute(query)
+        deleted = cursor.rowcount
+        conn.commit()
+        return f"Purged {deleted} returned checkout row(s). Query: {query}"
+    except pyodbc.Error as e:
+        conn.rollback()
+        return f"Error during purge: {e}"
     finally:
         conn.close()
 
