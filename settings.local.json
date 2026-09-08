@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c ' *)",
+      "mcp__hello-server__hello"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "mcp__mcp-library-mgmt__checkout_book",
+        "hooks": [
+          { "type": "command", "command": "python3 .claude/hooks/log_checkouts.py" }
+        ]
+      },
+	  {
+		"matcher": "mcp__mcp-library-mgmt__return_book",
+        "hooks": [
+          { "type": "command", "command": "python3 .claude/hooks/log_return.py" }
+        ]
+	  }
+    ]
+  }
+}
